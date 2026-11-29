@@ -110,6 +110,15 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
 .it .ic{width:42px;height:42px}
 .it .ic.inc{background:var(--ink);color:var(--inv)}
 .it .ic.sav{background:var(--card);box-shadow:inset 0 0 0 2px var(--ink)}
+.it .ic.trf{background:var(--card);box-shadow:inset 0 0 0 2px var(--line);color:var(--mute)}
+.it.trf .a{color:var(--mute);font-weight:500}
+.acc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.acc span{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 6px 0 14px;border-radius:19px;background:var(--soft);font-size:14px}
+.acc span button{width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:16px}
+.acc span button:hover{background:var(--line);color:var(--ink)}
+.addacc{display:flex;gap:8px}
+.addacc input{flex:1;height:44px;border:0;border-radius:12px;background:var(--soft);padding:0 12px;font-size:16px}
+.arrow{font-size:13px;color:var(--mute);margin:-4px 0 4px}
 .it p{margin:0;line-height:1.3;overflow:hidden}
 .it p small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .it .a{font-weight:700}
@@ -258,7 +267,7 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
  <section id="v-list" hidden>
   <h1 id="listTitle">내역</h1>
   <div class="tools">
-   <div class="seg" id="fType"><i class="ind"></i><button data-f="all" aria-pressed="true">전체</button><button data-f="exp" aria-pressed="false">지출</button><button data-f="inc" aria-pressed="false">수입</button><button data-f="sav" aria-pressed="false">저금</button></div>
+   <div class="seg" id="fType"><i class="ind"></i><button data-f="all" aria-pressed="true">전체</button><button data-f="exp" aria-pressed="false">지출</button><button data-f="inc" aria-pressed="false">수입</button><button data-f="sav" aria-pressed="false">저금</button><button data-f="trf" aria-pressed="false">이체</button></div>
    <input class="search" id="q" type="search" placeholder="메모·카테고리 검색" aria-label="검색">
   </div>
   <p class="note" id="listSub"></p>
@@ -279,6 +288,12 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
     <div class="opt"><p>금액 가리기<small>밖에서 열 때 금액을 흐리게 가려요.</small></p><label class="tg"><input type="checkbox" id="optHide" aria-label="금액 가리기"><span></span></label></div>
     <div class="opt"><p>예산 경고<small>기록 후 카테고리 예산의 80%를 넘으면 알려줘요.</small></p><label class="tg"><input type="checkbox" id="optWarn" aria-label="예산 경고"><span></span></label></div>
     <div class="opt"><p>한 주를 월요일부터 시작<small>끄면 일요일부터 시작해요.</small></p><label class="tg"><input type="checkbox" id="optMon" aria-label="월요일 시작"><span></span></label></div>
+   </div>
+   <div class="card">
+    <h2>내 계좌</h2>
+    <p class="note">내 계좌끼리 옮긴 돈을 이체로 기록할 때 쓰는 계좌 목록이에요. 이체는 수입·지출·저금 합계에 들어가지 않아요.</p>
+    <div class="acc" id="accList"></div>
+    <form class="addacc" id="accForm"><input id="accName" maxlength="20" placeholder="예: 카카오뱅크 비상금" aria-label="계좌 이름"><button class="btn pri" type="submit">추가</button></form>
    </div>
    <div class="card">
     <h2>백업과 복원</h2>
@@ -303,11 +318,12 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
  <button class="grab" id="grab" aria-label="닫기"></button>
  <form id="form">
   <div class="hd" style="margin:0"><h3 id="sheetTitle">기록하기</h3>
-   <div class="seg" id="eType"><i class="ind"></i><button type="button" data-t="exp" aria-pressed="true">지출</button><button type="button" data-t="inc" aria-pressed="false">수입</button><button type="button" data-t="sav" aria-pressed="false">저금</button></div></div>
+   <div class="seg" id="eType"><i class="ind"></i><button type="button" data-t="exp" aria-pressed="true">지출</button><button type="button" data-t="inc" aria-pressed="false">수입</button><button type="button" data-t="sav" aria-pressed="false">저금</button><button type="button" data-t="trf" aria-pressed="false">이체</button></div></div>
   <div class="amt"><input class="num" id="eAmt" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="금액"><span>원</span></div>
   <div class="quick" id="quick"><button type="button" data-q="1000">+1천</button><button type="button" data-q="10000">+1만</button><button type="button" data-q="50000">+5만</button><button type="button" data-q="100000">+10만</button><button type="button" data-q="0">지우기</button></div>
-  <div class="lbl">카테고리</div>
-  <div class="chips" id="eCats"></div>
+  <div id="eCatWrap"><div class="lbl">카테고리</div>
+  <div class="chips" id="eCats"></div></div>
+  <div id="eTrfWrap" hidden><div class="lbl">보낸 계좌</div><div class="chips" id="eFrom"></div><div class="lbl">받은 계좌</div><div class="chips" id="eTo"></div><p class="note" id="eAccHint" hidden>설정 → 내 계좌에서 계좌를 먼저 추가해 주세요.</p></div>
   <div class="two"><input class="fld" id="eDate" type="date" aria-label="날짜"><input class="fld" id="eMemo" type="text" placeholder="메모 (선택)" maxlength="40" aria-label="메모"></div>
   <div class="acts"><button type="button" class="btn" id="eDel" hidden>삭제</button><button type="button" class="btn" id="eCancel">취소</button><button type="submit" class="btn pri">저장</button></div>
  </form>
@@ -321,7 +337,8 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
 <script>
 {
 const CATS={exp:['식비','카페·간식','교통','주거·통신','생활','쇼핑','문화·여가','의료','기타'],inc:['월급','부수입','용돈','기타'],sav:['적금','비상금','투자','청약']};
-const TYPE={exp:'지출',inc:'수입',sav:'저금'};
+const TYPE={exp:'지출',inc:'수입',sav:'저금',trf:'이체'};
+CATS.trf=['이체'];
 const KEY='gagyebu.v1',OKEY='gagyebu.opts';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -348,10 +365,14 @@ function sampleData(){
    if(r()<.6)push(d,'exp','교통',1500*(1+Math.floor(r()*2)),'지하철');
   }
  }
- return {tx,budget:{'식비':400000,'카페·간식':70000,'교통':80000,'주거·통신':620000,'생활':80000,'쇼핑':150000,'문화·여가':100000,'의료':50000,'기타':50000},sample:true};
+ tx.push({id:'s'+tx.length,type:'trf',cat:'이체',from:'우리은행',to:'하나은행',amt:200000,date:ymd(new Date(y,m,Math.min(2,last))),memo:'생활비 옮기기'});
+ if(last>=15)tx.push({id:'s'+tx.length,type:'trf',cat:'이체',from:'하나은행',to:'우리은행',amt:50000,date:ymd(new Date(y,m,15)),memo:'남은 돈 돌려놓기'});
+ return {accounts:['우리은행','하나은행'],tx,budget:{'식비':400000,'카페·간식':70000,'교통':80000,'주거·통신':620000,'생활':80000,'쇼핑':150000,'문화·여가':100000,'의료':50000,'기타':50000},sample:true};
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.tx))return d}}catch(e){storeOk=false}return sampleData()}
 let D=load();
+if(!Array.isArray(D.accounts))D.accounts=['우리은행','하나은행'];
+let eFrom='',eTo='';
 let O={hide:false,warn:true,mon:true};try{Object.assign(O,JSON.parse(localStorage.getItem(OKEY)||'{}'))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));storeOk=true}catch(e){storeOk=false}}
 function saveO(){try{localStorage.setItem(OKEY,JSON.stringify(O))}catch(e){}}
@@ -375,7 +396,7 @@ function render(){
  if(view==='home')home();if(view==='list')list();if(view==='budget')budget();if(view==='set')settings();
  requestAnimationFrame(()=>{allInd();drawBars();drawCoins()});
 }
-function itemHTML(t){return `<button class="it" data-id="${esc(t.id)}"><span class="ic ${t.type}">${esc(t.cat.slice(0,1))}</span><p>${esc(t.cat)}<small>${esc(t.memo||TYPE[t.type])}</small></p><span class="a num m">${t.type==='exp'?'−':'+'}${won(t.amt)}</span></button>`}
+function itemHTML(t){if(t.type==='trf')return `<button class="it trf" data-id="${esc(t.id)}"><span class="ic trf">⇄</span><p>${esc(t.from||'')} → ${esc(t.to||'')}<small>${esc(t.memo||'내 계좌 이체')}</small></p><span class="a num m">${won(t.amt)}</span></button>`;return `<button class="it" data-id="${esc(t.id)}"><span class="ic ${t.type}">${esc(t.cat.slice(0,1))}</span><p>${esc(t.cat)}<small>${esc(t.memo||TYPE[t.type])}</small></p><span class="a num m">${t.type==='exp'?'−':'+'}${won(t.amt)}</span></button>`}
 
 function home(){
  const tx=inMonth(),inc=sum(tx,'inc'),exp=sum(tx,'exp'),sav=sum(tx,'sav'),left=inc-exp-sav,rate=inc?sav/inc*100:0;
@@ -455,16 +476,17 @@ function drawBars(){
 
 function list(){
  const q=$('q').value.trim().toLowerCase();
- const tx=inMonth().filter(t=>(fType==='all'||t.type===fType)&&(!q||(t.memo+' '+t.cat).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+ const tx=inMonth().filter(t=>(fType==='all'||t.type===fType)&&(!q||(t.memo+' '+t.cat+' '+(t.from||'')+' '+(t.to||'')).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
  $('listTitle').textContent=(cur.getMonth()+1)+'월 내역';
- $('listSub').innerHTML=`${tx.length}건 · 지출 <span class="num m">${won(sum(tx,'exp'))}</span> · 수입 <span class="num m">${won(sum(tx,'inc'))}</span> · 저금 <span class="num m">${won(sum(tx,'sav'))}</span>`;
+ $('listSub').innerHTML=`${tx.length}건 · 지출 <span class="num m">${won(sum(tx,'exp'))}</span> · 수입 <span class="num m">${won(sum(tx,'inc'))}</span> · 저금 <span class="num m">${won(sum(tx,'sav'))}</span>`+(sum(tx,'trf')?` · 이체 <span class="num m">${won(sum(tx,'trf'))}</span>`:'');
  if(!tx.length){$('list').innerHTML='<p class="empty">이 조건에 맞는 기록이 없어요.</p>';return}
  const by={};tx.forEach(t=>(by[t.date]=by[t.date]||[]).push(t));const wd='일월화수목금토';
  $('list').innerHTML=Object.keys(by).map(d=>{const dt=new Date(d+'T00:00'),de=sum(by[d],'exp');return `<div class="dh"><span>${dt.getMonth()+1}월 ${dt.getDate()}일 ${wd[dt.getDay()]}요일</span><span class="num m">${de?'−'+won(de):''}</span></div>`+by[d].map(itemHTML).join('')}).join('');
 }
 function budget(){$('bset').innerHTML=CATS.exp.map((c,i)=>`<label for="b${i}"><span class="ic">${esc(c.slice(0,1))}</span><span>${esc(c)}</span><input class="num" id="b${i}" data-c="${esc(c)}" inputmode="numeric" value="${(+D.budget[c]||0).toLocaleString('ko-KR')}"></label>`).join('');budTotal()}
 function budTotal(){$('budTotal').textContent='한 달 예산 합계 '+won(CATS.exp.reduce((a,c)=>a+(+D.budget[c]||0),0))}
-function settings(){$('optHide').checked=O.hide;$('optWarn').checked=O.warn;$('optMon').checked=O.mon;if(!storeOk)$('storeMsg').textContent='이 브라우저에서는 기기 저장이 막혀 있어요. 창을 닫으면 기록이 사라지니 백업 파일을 꼭 받아 두세요.'}
+function accs(){$('accList').innerHTML=D.accounts.length?D.accounts.map((a,i)=>`<span>${esc(a)}<button type="button" data-i="${i}" aria-label="${esc(a)} 삭제">×</button></span>`).join(''):'<p class="note">아직 등록한 계좌가 없어요.</p>'}
+function settings(){accs();$('optHide').checked=O.hide;$('optWarn').checked=O.warn;$('optMon').checked=O.mon;if(!storeOk)$('storeMsg').textContent='이 브라우저에서는 기기 저장이 막혀 있어요. 창을 닫으면 기록이 사라지니 백업 파일을 꼭 받아 두세요.'}
 
 let lastFocus=null,tt;
 const scrimOn=()=>$('scrim').classList.add('on');
@@ -474,9 +496,12 @@ function toast(msg,undo){$('toastMsg').textContent=msg;$('undoBtn').hidden=!undo
 
 const parseAmt=s=>+String(s).replace(/[^0-9]/g,'')||0;
 function fmtInput(el){const v=parseAmt(el.value);el.value=v?v.toLocaleString('ko-KR'):''}
-function chips(){$('eCats').innerHTML=CATS[eType].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===eCat}">${esc(c)}</button>`).join('');for(const b of $('eType').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.t===eType);segInd($('eType'))}
+function chips(){const tr=eType==='trf';$('eCatWrap').hidden=tr;$('eTrfWrap').hidden=!tr;$('eAccHint').hidden=D.accounts.length>=2;
+ $('eFrom').innerHTML=D.accounts.map(a=>`<button type="button" data-a="${esc(a)}" aria-pressed="${a===eFrom}">${esc(a)}</button>`).join('');
+ $('eTo').innerHTML=D.accounts.map(a=>`<button type="button" data-a="${esc(a)}" aria-pressed="${a===eTo}" ${a===eFrom?'disabled style="opacity:.35"':''}>${esc(a)}</button>`).join('');
+$('eCats').innerHTML=CATS[eType].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===eCat}">${esc(c)}</button>`).join('');for(const b of $('eType').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.t===eType);segInd($('eType'))}
 function openSheet(t){
- lastFocus=document.activeElement;editing=t||null;eType=t?t.type:'exp';eCat=t?t.cat:CATS[eType][0];
+ lastFocus=document.activeElement;editing=t||null;eType=t?t.type:'exp';eCat=t?t.cat:CATS[eType][0];eFrom=t&&t.from||D.accounts[0]||'';eTo=t&&t.to||D.accounts.find(a=>a!==eFrom)||'';
  $('sheetTitle').textContent=t?'기록 고치기':'기록하기';$('eAmt').value=t?t.amt.toLocaleString('ko-KR'):'';
  $('eDate').value=t?t.date:ymd(mKey(cur)===mKey(today)?today:new Date(cur.getFullYear(),cur.getMonth(),1));
  $('eMemo').value=t?t.memo:'';$('eDel').hidden=!t;
@@ -494,6 +519,10 @@ $('goList').onclick=()=>{view='list';render();scrollTo(0,0)};
 $('goBudget').onclick=()=>{view='budget';render();scrollTo(0,0)};
 $('addBtn').onclick=()=>openSheet();
 $('eType').onclick=e=>{const t=e.target.dataset.t;if(t){eType=t;eCat=CATS[t][0];chips()}};
+$('eFrom').onclick=e=>{const a=e.target.dataset.a;if(a){eFrom=a;if(eTo===a)eTo=D.accounts.find(x=>x!==a)||'';chips()}};
+$('eTo').onclick=e=>{const a=e.target.dataset.a;if(a&&a!==eFrom){eTo=a;chips()}};
+$('accForm').onsubmit=e=>{e.preventDefault();const n=$('accName').value.trim();if(!n)return;if(D.accounts.includes(n)){toast('이미 있는 계좌예요');return}D.accounts.push(n);save();$('accName').value='';accs();toast(n+' 계좌를 추가했어요')};
+$('accList').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;const n=D.accounts[+i];openModal(n+' 계좌를 목록에서 뺄까요?','이미 기록한 이체 내역은 그대로 남아요.','빼기',()=>{D.accounts=D.accounts.filter(a=>a!==n);save();view='set';render();toast('계좌를 뺐어요')})};
 $('eCats').onclick=e=>{const c=e.target.dataset.c;if(c){eCat=c;chips()}};
 $('quick').onclick=e=>{const q=e.target.dataset.q;if(q===undefined)return;const v=q==='0'?0:parseAmt($('eAmt').value)+ +q;$('eAmt').value=v?v.toLocaleString('ko-KR'):''};
 $('eAmt').oninput=e=>fmtInput(e.target);
@@ -503,7 +532,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();else if(e
 $('form').onsubmit=e=>{
  e.preventDefault();const amt=parseAmt($('eAmt').value);
  if(!amt){$('eAmt').focus();toast('금액을 입력해 주세요');return}
- const rec={id:editing?editing.id:'t'+Date.now().toString(36),type:eType,cat:eCat,amt,date:$('eDate').value||ymd(today),memo:$('eMemo').value.trim()};
+ if(eType==='trf'&&(!eFrom||!eTo||eFrom===eTo)){toast('보낸 계좌와 받은 계좌를 골라 주세요');return}
+ const rec={id:editing?editing.id:'t'+Date.now().toString(36),type:eType,cat:eType==='trf'?'이체':eCat,amt,date:$('eDate').value||ymd(today),memo:$('eMemo').value.trim()};
+ if(eType==='trf'){rec.from=eFrom;rec.to=eTo}
  const was=editing;if(!was)dropSample();
  if(was)D.tx=D.tx.map(t=>t.id===rec.id?rec:t);else D.tx.push(rec);
  save();closeAll();const d=new Date(rec.date+'T00:00');cur=new Date(d.getFullYear(),d.getMonth(),1);render();
@@ -511,7 +542,7 @@ $('form').onsubmit=e=>{
  if(O.warn&&rec.type==='exp'&&+D.budget[rec.cat]){const used=sum(inMonth().filter(t=>t.cat===rec.cat),'exp'),b=+D.budget[rec.cat];if(used>=b*.8)msg=`${rec.cat} 예산의 ${Math.round(used/b*100)}%를 썼어요`}
  toast(msg);
 };
-$('eDel').onclick=()=>{const t=editing;$('sheet').classList.remove('on');openModal('이 기록을 삭제할까요?',`${t.cat} ${won(t.amt)} · ${t.date}`,'삭제',()=>{lastDeleted=t;D.tx=D.tx.filter(x=>x.id!==t.id);save();render();toast('삭제했어요',true)})};
+$('eDel').onclick=()=>{const t=editing;$('sheet').classList.remove('on');openModal('이 기록을 삭제할까요?',`${t.type==='trf'?t.from+' → '+t.to:t.cat} ${won(t.amt)} · ${t.date}`,'삭제',()=>{lastDeleted=t;D.tx=D.tx.filter(x=>x.id!==t.id);save();render();toast('삭제했어요',true)})};
 $('undoBtn').onclick=()=>{if(lastDeleted){D.tx.push(lastDeleted);lastDeleted=null;save();render()}$('toast').classList.remove('on')};
 const openItem=e=>{const b=e.target.closest('.it');if(b)openSheet(D.tx.find(t=>String(t.id)===b.dataset.id))};
 $('list').onclick=openItem;$('recent').onclick=openItem;
@@ -522,8 +553,8 @@ $('clearSample').onclick=()=>{dropSample();save();render();toast('예시 데이�
 $('optHide').onchange=e=>{O.hide=e.target.checked;saveO();document.body.classList.toggle('hide',O.hide);toast(O.hide?'금액을 가렸어요':'금액을 다시 보여줘요')};
 $('optWarn').onchange=e=>{O.warn=e.target.checked;saveO();toast(O.warn?'예산 경고를 켰어요':'예산 경고를 껐어요')};
 $('optMon').onchange=e=>{O.mon=e.target.checked;saveO();wk=wkStartOf(today);toast(O.mon?'한 주를 월요일부터 세요':'한 주를 일요일부터 세요')};
-$('resetBtn').onclick=()=>openModal('모든 기록을 지울까요?','기록과 예산이 모두 지워지고 되돌릴 수 없어요. 먼저 백업해 두세요.','전체 삭제',()=>{D={tx:[],budget:{},sample:false};save();view='home';render();toast('모두 지웠어요')});
-const backup=()=>JSON.stringify({app:'gagyebu',version:1,exported:new Date().toISOString(),tx:D.tx,budget:D.budget},null,1);
+$('resetBtn').onclick=()=>openModal('모든 기록을 지울까요?','기록과 예산이 모두 지워지고 되돌릴 수 없어요. 먼저 백업해 두세요.','전체 삭제',()=>{D={tx:[],budget:{},accounts:D.accounts,sample:false};save();view='home';render();toast('모두 지웠어요')});
+const backup=()=>JSON.stringify({app:'gagyebu',version:1,exported:new Date().toISOString(),tx:D.tx,budget:D.budget,accounts:D.accounts},null,1);
 let dl=null;
 $('exportBtn').onclick=async()=>{const name=`가계부-백업-${ymd(new Date())}.json`;
  try{if(dl){await dl.save({filename:name,data:backup()});toast('백업 파일을 저장했어요');return}
@@ -532,9 +563,10 @@ $('exportBtn').onclick=async()=>{const name=`가계부-백업-${ymd(new Date())}
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(backup());toast('백업 내용을 복사했어요')}catch(e){toast('복사가 막혀 있어요')}};
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tx))throw 0;
-  const tx=d.tx.filter(t=>t&&CATS[t.type]&&+t.amt>0&&/^\d{4}-\d\d-\d\d$/.test(t.date)).map(t=>({id:String(t.id),type:t.type,cat:String(t.cat),amt:+t.amt,date:t.date,memo:String(t.memo||'')}));
+  const tx=d.tx.filter(t=>t&&CATS[t.type]&&+t.amt>0&&/^\d{4}-\d\d-\d\d$/.test(t.date)).map(t=>({id:String(t.id),type:t.type,cat:String(t.cat),amt:+t.amt,date:t.date,memo:String(t.memo||''),...(t.type==='trf'?{from:String(t.from||''),to:String(t.to||'')}:{})}));
+  const ac=Array.isArray(d.accounts)?d.accounts.map(String).filter(Boolean).slice(0,30):D.accounts;
   const bd={};if(d.budget&&typeof d.budget==='object')for(const c of CATS.exp)if(+d.budget[c]>0)bd[c]=+d.budget[c];
-  openModal('백업으로 바꿀까요?',`지금 기록을 지우고 백업의 ${tx.length}건으로 바꿔요.`,'복원',()=>{D={tx,budget:bd,sample:false};save();render();toast(`${tx.length}건을 복원했어요`)});
+  openModal('백업으로 바꿀까요?',`지금 기록을 지우고 백업의 ${tx.length}건으로 바꿔요.`,'복원',()=>{D={tx,budget:bd,accounts:ac,sample:false};save();render();toast(`${tx.length}건을 복원했어요`)});
  }catch(err){toast('가계부 백업 파일이 아니에요')}e.target.value=''};
 
 {let y0=null;const g=$('grab'),sh=$('sheet');
