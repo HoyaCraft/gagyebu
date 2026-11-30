@@ -175,6 +175,15 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
 .bset{display:grid;gap:2px}
 .bset label{display:grid;grid-template-columns:40px minmax(0,1fr) 9.5em;gap:12px;align-items:center;padding:6px 0}
 .bset input{height:44px;border:0;border-radius:12px;background:var(--soft);padding:0 12px;text-align:right;font-size:16px;width:100%}
+.srows{display:grid;gap:8px}
+.srow{display:grid;grid-template-columns:6.2em minmax(0,1fr) 8.5em 36px;gap:6px;align-items:center}
+.srow select,.srow input{height:44px;border:0;border-radius:12px;background:var(--soft);padding:0 10px;font-size:16px;width:100%}
+.srow input.num{text-align:right}
+.srow button{width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:16px}
+.stot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding:10px 2px 14px}
+.stot strong{font-size:26px;letter-spacing:-.02em}
+.kinds{margin-top:4px;font-size:13px;color:var(--mute)}
+@media(max-width:640px){.srow{grid-template-columns:6em minmax(0,1fr) 36px}.srow input.num{grid-column:1/3}}
 .upd{visibility:hidden;position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));z-index:60;transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.25,1);background:var(--ink);color:var(--inv);border-radius:18px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 34px rgba(0,0,0,.3);width:max-content;max-width:calc(100% - 24px);font-size:15px}
 .upd.on{transform:translate(-50%,0);visibility:visible}
 .upd b{font-weight:700}
@@ -226,7 +235,7 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
 <main class="wrap">
  <section id="v-home">
   <h1 id="finding"></h1>
-  <div class="card asset" id="assetCard"><div><span class="note" id="assetLb">현재 자산</span><strong class="num m" id="assetNow"></strong><span class="note" id="assetSub"></span></div><button class="btn" id="editStart">시작 자산 수정</button></div>
+  <div class="card asset" id="assetCard"><div><span class="note" id="assetLb">현재 자산</span><strong class="num m" id="assetNow"></strong><span class="note" id="assetSub"></span><div class="kinds" id="assetKinds"></div></div><button class="btn" id="editStart">시작 자산 수정</button></div>
   <div class="top">
    <div class="stage" id="stage">
     <div class="mcard" id="mcard">
@@ -321,7 +330,7 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
      <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
    </div>
-   <div class="card" id="verSec"><h2>앱 버전</h2><p class="note" id="verInfo">현재 버전 1.3.0</p><button class="btn" id="verBtn">업데이트 확인</button></div>
+   <div class="card" id="verSec"><h2>앱 버전</h2><p class="note" id="verInfo">현재 버전 1.4.0</p><button class="btn" id="verBtn">업데이트 확인</button></div>
    <div class="card" id="installSec" hidden><h2>앱으로 설치</h2><p class="note">컴퓨터에 별도 창으로 실행되는 앱으로 설치해요.</p><button class="btn pri" id="installBtn">설치하기</button></div>
    <div class="card"><h2>초기화</h2><p class="note">모든 기록과 예산을 지워요.</p><button class="btn" id="resetBtn">전체 삭제</button></div>
   </div>
@@ -349,8 +358,10 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
  <div class="grab" aria-hidden="true"></div>
  <form id="sForm">
   <h3 id="sTitle">지금 가진 돈은 얼마인가요?</h3>
-  <p class="note" style="margin:6px 0 0">통장, 현금, 저축한 돈을 모두 더한 금액을 적어 주세요. 이 날짜부터 기록한 수입과 지출을 더하고 빼서 현재 자산을 계산해요. 이체는 내 돈이 옮겨진 것이라 자산이 그대로예요.</p>
-  <div class="amt"><input class="num" id="sAmt" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="시작 자산"><span>원</span></div>
+  <p class="note" style="margin:6px 0 12px">은행 통장, 주식, 적금처럼 종류별로 나눠 적어 주세요. 합계가 시작 자산이 되고, 기준 날짜부터 기록한 수입과 지출을 반영해 현재 자산을 계산해요.</p>
+  <div id="sRows" class="srows"></div>
+  <button type="button" class="btn" id="sAdd" style="width:100%;margin:6px 0 12px">+ 항목 추가</button>
+  <div class="stot"><span>합계</span><strong class="num" id="sTot">0원</strong></div>
   <div class="lbl">기준 날짜</div>
   <div class="two" style="grid-template-columns:minmax(0,1fr)"><input class="fld" id="sDate" type="date" aria-label="기준 날짜"></div>
   <div class="acts"><button type="button" class="btn" id="sLater">나중에</button><button type="submit" class="btn pri">저장</button></div>
@@ -395,7 +406,7 @@ function sampleData(){
  }
  tx.push({id:'s'+tx.length,type:'trf',cat:'이체',from:'우리은행',to:'하나은행',amt:200000,date:ymd(new Date(y,m,Math.min(2,last))),memo:'생활비 옮기기'});
  if(last>=15)tx.push({id:'s'+tx.length,type:'trf',cat:'이체',from:'하나은행',to:'우리은행',amt:50000,date:ymd(new Date(y,m,15)),memo:'남은 돈 돌려놓기'});
- return {start:{amt:1500000,date:ymd(new Date(y,m-1,1)),sample:true},accounts:['우리은행','하나은행'],tx,budget:{'식비':400000,'카페·간식':70000,'교통':80000,'주거·통신':620000,'생활':80000,'쇼핑':150000,'문화·여가':100000,'의료':50000,'기타':50000},sample:true};
+ return {start:{amt:1500000,date:ymd(new Date(y,m-1,1)),sample:true,items:[{kind:'bank',name:'우리은행',amt:600000},{kind:'bank',name:'하나은행',amt:200000},{kind:'stock',name:'주식',amt:400000},{kind:'saving',name:'적금',amt:300000}]},accounts:['우리은행','하나은행'],tx,budget:{'식비':400000,'카페·간식':70000,'교통':80000,'주거·통신':620000,'생활':80000,'쇼핑':150000,'문화·여가':100000,'의료':50000,'기타':50000},sample:true};
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.tx))return d}}catch(e){storeOk=false}return sampleData()}
 let D=load();
@@ -429,8 +440,10 @@ function itemHTML(t){if(t.type==='trf')return `<button class="it trf" data-id="$
 function assetAt(end){if(!D.start)return null;return D.start.amt+D.tx.filter(t=>t.date>=D.start.date&&t.date<=end).reduce((a,t)=>a+(t.type==='inc'?t.amt:t.type==='exp'?-t.amt:0),0)}
 function assetCard(){
  const s=D.start,isCur=mKey(cur)===mKey(today),end=isCur?ymd(today):ymd(new Date(cur.getFullYear(),cur.getMonth()+1,0));
+ $('assetKinds').innerHTML='';
  if(!s){$('assetLb').textContent='현재 자산';$('assetNow').textContent='아직 몰라요';$('assetSub').textContent='시작 자산을 입력하면 수입과 지출을 반영해 계산해요.';$('editStart').textContent='시작 자산 입력';return}
  $('editStart').textContent='시작 자산 수정';
+ const kd={};(s.items||[]).forEach(i=>kd[i.kind]=(kd[i.kind]||0)+i.amt);$('assetKinds').innerHTML=Object.keys(kd).length>1||(s.items||[]).length>1?'시작할 때 '+Object.entries(kd).map(([k,v])=>`${KINDS[k]||'기타'} <span class="num m">${won(v)}</span>`).join(' · '):'';
  const sd=new Date(s.date+'T00:00'),sl=`${sd.getFullYear()}.${sd.getMonth()+1}.${sd.getDate()}`;
  if(end<s.date){$('assetLb').textContent=`${cur.getMonth()+1}월은 시작 전이에요`;$('assetNow').textContent=won(s.amt);$('assetSub').textContent=`${sl}부터 기록을 시작했어요.`;return}
  const v=assetAt(end),d=v-s.amt;
@@ -525,7 +538,7 @@ function list(){
 function budget(){$('bset').innerHTML=CATS.exp.map((c,i)=>`<label for="b${i}"><span class="ic">${esc(c.slice(0,1))}</span><span>${esc(c)}</span><input class="num" id="b${i}" data-c="${esc(c)}" inputmode="numeric" value="${(+D.budget[c]||0).toLocaleString('ko-KR')}"></label>`).join('');budTotal()}
 function budTotal(){$('budTotal').textContent='한 달 예산 합계 '+won(CATS.exp.reduce((a,c)=>a+(+D.budget[c]||0),0))}
 function accs(){$('accList').innerHTML=D.accounts.length?D.accounts.map((a,i)=>`<span>${esc(a)}<button type="button" data-i="${i}" aria-label="${esc(a)} 삭제">×</button></span>`).join(''):'<p class="note">아직 등록한 계좌가 없어요.</p>'}
-function settings(){$('startInfo').textContent=D.start?`${D.start.date} 기준 ${won(D.start.amt)}에서 시작했어요.${D.start.sample?' (예시 값이에요)':''}`:'처음 가진 돈을 적어 두면 홈에서 현재 자산을 볼 수 있어요.';$('startBtn').textContent=D.start&&!D.start.sample?'시작 자산 수정':'시작 자산 입력';accs();$('optHide').checked=O.hide;$('optWarn').checked=O.warn;$('optMon').checked=O.mon;if(!storeOk)$('storeMsg').textContent='이 브라우저에서는 기기 저장이 막혀 있어요. 창을 닫으면 기록이 사라지니 백업 파일을 꼭 받아 두세요.'}
+function settings(){$('startInfo').textContent=D.start?`${D.start.date} 기준 ${won(D.start.amt)}에서 시작했어요.${D.start.sample?' (예시 값이에요)':''}`+((D.start.items||[]).length?' '+D.start.items.map(i=>`${i.name} ${won(i.amt)}`).join(', '):''):'처음 가진 돈을 적어 두면 홈에서 현재 자산을 볼 수 있어요.';$('startBtn').textContent=D.start&&!D.start.sample?'시작 자산 수정':'시작 자산 입력';accs();$('optHide').checked=O.hide;$('optWarn').checked=O.warn;$('optMon').checked=O.mon;if(!storeOk)$('storeMsg').textContent='이 브라우저에서는 기기 저장이 막혀 있어요. 창을 닫으면 기록이 사라지니 백업 파일을 꼭 받아 두세요.'}
 
 let lastFocus=null,tt;
 const scrimOn=()=>$('scrim').classList.add('on');
@@ -548,7 +561,13 @@ function openSheet(t){
 }
 function dropSample(){if(D.sample){D.tx=D.tx.filter(t=>!String(t.id).startsWith('s'));D.sample=false;if(D.start&&D.start.sample){delete D.start;askStart=true}}}
 let askStart=false;
-function openStart(){lastFocus=document.activeElement;$('sAmt').value=D.start&&!D.start.sample?D.start.amt.toLocaleString('ko-KR'):'';$('sDate').value=D.start&&!D.start.sample?D.start.date:ymd(new Date(today.getFullYear(),today.getMonth(),1));scrimOn();$('startSheet').classList.add('on');setTimeout(()=>$('sAmt').focus(),60)}
+const KINDS={bank:'은행',stock:'주식',saving:'적금',cash:'현금',etc:'기타'};
+function sRow(it){const k=it.kind||'bank';return `<div class="srow"><select aria-label="종류">${Object.entries(KINDS).map(([v,l])=>`<option value="${v}"${v===k?' selected':''}>${l}</option>`).join('')}</select><input class="nm" maxlength="20" placeholder="이름 (예: 우리은행)" value="${esc(it.name||'')}" aria-label="이름"><input class="num" inputmode="numeric" placeholder="0원" value="${it.amt?(+it.amt).toLocaleString('ko-KR'):''}" aria-label="금액"><button type="button" class="rm" aria-label="항목 빼기">×</button></div>`}
+function sTotal(){let t=0;$('sRows').querySelectorAll('input.num').forEach(i=>t+=parseAmt(i.value));$('sTot').textContent=won(t);return t}
+function openStart(){lastFocus=document.activeElement;const real=D.start&&!D.start.sample;
+ let items=real?(D.start.items&&D.start.items.length?D.start.items:[{kind:'etc',name:'시작 자산',amt:D.start.amt}]):[...D.accounts.map(a=>({kind:'bank',name:a,amt:0})),{kind:'stock',name:'주식',amt:0},{kind:'saving',name:'적금',amt:0}];
+ $('sRows').innerHTML=items.map(sRow).join('');sTotal();
+ $('sDate').value=real?D.start.date:ymd(new Date(today.getFullYear(),today.getMonth(),1));scrimOn();$('startSheet').classList.add('on');setTimeout(()=>$('sRows').querySelector('input.num')?.focus(),60)}
 function maybeAskStart(){if(askStart&&!D.start){askStart=false;setTimeout(openStart,500)}}
 
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0)});
@@ -593,9 +612,15 @@ $('q').oninput=list;
 $('bset').oninput=e=>{const el=e.target;if(el.dataset.c){fmtInput(el);D.budget[el.dataset.c]=parseAmt(el.value);save();budTotal()}};
 $('clearSample').onclick=()=>{dropSample();save();render();toast('예시 데이터를 지웠어요');maybeAskStart()};
 $('editStart').onclick=openStart;$('startBtn').onclick=openStart;
-$('sAmt').oninput=e=>fmtInput(e.target);
+$('sRows').oninput=e=>{if(e.target.classList.contains('num')){fmtInput(e.target);sTotal()}};
+$('sRows').onclick=e=>{if(e.target.classList.contains('rm')){e.target.closest('.srow').remove();sTotal()}};
+$('sAdd').onclick=()=>{$('sRows').insertAdjacentHTML('beforeend',sRow({kind:'etc',name:'',amt:0}));const r=$('sRows').lastElementChild;r.querySelector('select').value='bank';r.querySelector('.nm').focus()};
 $('sLater').onclick=()=>{O.startAsked=true;saveO();closeAll()};
-$('sForm').onsubmit=e=>{e.preventDefault();const v=parseAmt($('sAmt').value);if($('sAmt').value.trim()===''){toast('금액을 입력해 주세요 (없으면 0)');$('sAmt').focus();return}D.start={amt:v,date:$('sDate').value||ymd(today)};O.startAsked=true;saveO();save();closeAll();render();toast(`시작 자산 ${won(v)}을 저장했어요`)};
+$('sForm').onsubmit=e=>{e.preventDefault();
+ const items=[...$('sRows').querySelectorAll('.srow')].map(r=>({kind:r.querySelector('select').value,name:r.querySelector('.nm').value.trim()||KINDS[r.querySelector('select').value],amt:parseAmt(r.querySelector('input.num').value)})).filter(i=>i.amt>0);
+ const v=items.reduce((a,i)=>a+i.amt,0);
+ for(const i of items)if(i.kind==='bank'&&!D.accounts.includes(i.name))D.accounts.push(i.name);
+ D.start={amt:v,date:$('sDate').value||ymd(today),items};O.startAsked=true;saveO();save();closeAll();render();toast(`시작 자산 ${won(v)}을 저장했어요`)};
 $('optHide').onchange=e=>{O.hide=e.target.checked;saveO();document.body.classList.toggle('hide',O.hide);toast(O.hide?'금액을 가렸어요':'금액을 다시 보여줘요')};
 $('optWarn').onchange=e=>{O.warn=e.target.checked;saveO();toast(O.warn?'예산 경고를 켰어요':'예산 경고를 껐어요')};
 $('optMon').onchange=e=>{O.mon=e.target.checked;saveO();wk=wkStartOf(today);toast(O.mon?'한 주를 월요일부터 세요':'한 주를 일요일부터 세요')};
@@ -612,7 +637,7 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   const tx=d.tx.filter(t=>t&&CATS[t.type]&&+t.amt>0&&/^\d{4}-\d\d-\d\d$/.test(t.date)).map(t=>({id:String(t.id),type:t.type,cat:String(t.cat),amt:+t.amt,date:t.date,memo:String(t.memo||''),...(t.type==='trf'?{from:String(t.from||''),to:String(t.to||'')}:{})}));
   const ac=Array.isArray(d.accounts)?d.accounts.map(String).filter(Boolean).slice(0,30):D.accounts;
   const bd={};if(d.budget&&typeof d.budget==='object')for(const c of CATS.exp)if(+d.budget[c]>0)bd[c]=+d.budget[c];
-  openModal('백업으로 바꿀까요?',`지금 기록을 지우고 백업의 ${tx.length}건으로 바꿔요.`,'복원',()=>{D={tx,budget:bd,accounts:ac,sample:false};if(d.start&&+d.start.amt>=0&&/^\d{4}-\d\d-\d\d$/.test(d.start.date))D.start={amt:+d.start.amt,date:d.start.date};save();render();toast(`${tx.length}건을 복원했어요`)});
+  openModal('백업으로 바꿀까요?',`지금 기록을 지우고 백업의 ${tx.length}건으로 바꿔요.`,'복원',()=>{D={tx,budget:bd,accounts:ac,sample:false};if(d.start&&+d.start.amt>=0&&/^\d{4}-\d\d-\d\d$/.test(d.start.date))D.start={amt:+d.start.amt,date:d.start.date,items:Array.isArray(d.start.items)?d.start.items.filter(i=>i&&+i.amt>0).slice(0,40).map(i=>({kind:KINDS[i.kind]?i.kind:'etc',name:String(i.name||'').slice(0,20),amt:+i.amt})):[]};save();render();toast(`${tx.length}건을 복원했어요`)});
  }catch(err){toast('가계부 백업 파일이 아니에요')}e.target.value=''};
 
 {let y0=null;const g=$('grab'),sh=$('sheet');
@@ -635,7 +660,7 @@ if(window.claude?.use){
  claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
  claude.use('desktop').then(async d=>{if(d&&!d.fs&&await d.install?.state?.()==='available'){$('installSec').hidden=false;$('installBtn').onclick=()=>d.install.request().catch(()=>{})}}).catch(()=>{});
 }else{
- const APP_VERSION='1.3.0';let newV=null;
+ const APP_VERSION='1.4.0';let newV=null;
  const showUpd=v=>{newV=v;$('updV').textContent='('+v+')';$('upd').classList.add('on')};
  async function checkUpdate(manual){
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
