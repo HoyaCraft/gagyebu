@@ -193,7 +193,9 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
 :root[data-theme=dark] .toast{background:#f4f4f4;color:#000}
 .toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 .toast button{height:36px;border:0;border-radius:10px;background:rgba(127,127,127,.28);color:inherit;padding:0 12px;font-weight:600}
-.sample{font-size:13px;color:var(--mute);margin:18px 4px 0}
+.sample{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin-top:18px;padding:16px 20px;box-shadow:inset 0 0 0 2px var(--ink)}
+.sample p{margin:0}
+.sample p span{display:block;font-size:14px;color:var(--mute)}
 [hidden]{display:none!important}
 @media(max-width:900px){.top,.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){
@@ -234,6 +236,7 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
 
 <main class="wrap">
  <section id="v-home">
+  <div class="card sample" id="sampleNote" hidden><p><b>지금은 예시 화면이에요.</b><span>숫자는 모두 예시예요. 지우면 내 기록과 시작 자산부터 새로 적을 수 있어요.</span></p><button class="btn pri" id="clearSample">예시 지우고 시작하기</button></div>
   <h1 id="finding"></h1>
   <div class="card asset" id="assetCard"><div><span class="note" id="assetLb">현재 자산</span><strong class="num m" id="assetNow"></strong><span class="note" id="assetSub"></span><div class="kinds" id="assetKinds"></div></div><button class="btn" id="editStart">시작 자산 수정</button></div>
   <div class="top">
@@ -281,7 +284,6 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
     <div class="bud" id="bud"></div>
    </div>
   </div>
-  <p class="sample" id="sampleNote" hidden>지금 보이는 내역은 예시 데이터예요. 첫 기록을 저장하면 사라져요. <button class="link" id="clearSample" style="font-size:13px">지금 지우기</button></p>
  </section>
 
  <section id="v-list" hidden>
@@ -330,7 +332,7 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em}
      <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
    </div>
-   <div class="card" id="verSec"><h2>앱 버전</h2><p class="note" id="verInfo">현재 버전 1.4.0</p><button class="btn" id="verBtn">업데이트 확인</button></div>
+   <div class="card" id="verSec"><h2>앱 버전</h2><p class="note" id="verInfo">현재 버전 1.4.1</p><button class="btn" id="verBtn">업데이트 확인</button></div>
    <div class="card" id="installSec" hidden><h2>앱으로 설치</h2><p class="note">컴퓨터에 별도 창으로 실행되는 앱으로 설치해요.</p><button class="btn pri" id="installBtn">설치하기</button></div>
    <div class="card"><h2>초기화</h2><p class="note">모든 기록과 예산을 지워요.</p><button class="btn" id="resetBtn">전체 삭제</button></div>
   </div>
@@ -660,7 +662,7 @@ if(window.claude?.use){
  claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
  claude.use('desktop').then(async d=>{if(d&&!d.fs&&await d.install?.state?.()==='available'){$('installSec').hidden=false;$('installBtn').onclick=()=>d.install.request().catch(()=>{})}}).catch(()=>{});
 }else{
- const APP_VERSION='1.4.0';let newV=null;
+ const APP_VERSION='1.4.1';let newV=null;
  const showUpd=v=>{newV=v;$('updV').textContent='('+v+')';$('upd').classList.add('on')};
  async function checkUpdate(manual){
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
